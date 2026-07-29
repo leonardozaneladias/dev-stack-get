@@ -40,5 +40,13 @@ $distro = ($distros | Select-Object -First 1).Trim()
 
 # 3. continua dentro do Ubuntu: o get.sh cuida de git, login GitHub, clone e
 #    abre a pagina do instalador (o browser do Windows acessa via localhost)
+#    DEV_GET_REPO (fork): repassado ao get.sh quando setado no PowerShell
+#    ($env:DEV_GET_REPO = 'voce/dev-stack') - sanitizado, vira argv de bash.
 Say "Continuando dentro do WSL ($distro) - responda os prompts ai..."
-wsl -d $distro -- bash -c "curl -fsSL $GetSh | bash"
+$repo = $env:DEV_GET_REPO
+if ($repo -and $repo -match '^[a-zA-Z0-9._/-]+$') {
+  wsl -d $distro -- bash -c "curl -fsSL $GetSh | DEV_GET_REPO=$repo bash"
+} else {
+  if ($repo) { Warn "DEV_GET_REPO invalido ('$repo') - usando o repo default" }
+  wsl -d $distro -- bash -c "curl -fsSL $GetSh | bash"
+}

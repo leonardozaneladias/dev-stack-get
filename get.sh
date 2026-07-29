@@ -2,14 +2,18 @@
 # get.sh — bootstrap do dev-stack: um comando leva a maquina do zero ate a
 # pagina do instalador.
 #
-#   macOS:  curl -fsSL https://raw.githubusercontent.com/leonardozaneladias/dev-stack-get/main/get.sh | bash
+#   macOS:  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/leonardozaneladias/dev-stack-get/main/get.sh)"
 #   WSL2:   mesmo comando, dentro do Ubuntu (ou via get.ps1 no PowerShell)
+#   (compat: a forma antiga `curl -fsSL .../get.sh | bash` continua funcionando)
 #
-# Argumentos extras vao para o install.sh:  ... | bash -s -- --check
+# Argumentos extras vao para o install.sh:
+#   /bin/bash -c "$(curl -fsSL .../get.sh)" -- --check    (o `--` e obrigatorio: vira o $0)
+#   curl -fsSL .../get.sh | bash -s -- --check            (na forma pipe)
 # O que ele faz: garante git (CLT no mac / apt no linux), autentica no GitHub
 # (repo privado: chave SSH existente ou device flow do gh — codigo no browser),
-# clona o repo e executa ./install.sh religando o /dev/tty (curl|bash rouba o
-# stdin; sem isso o instalador cairia no modo texto).
+# clona o repo e executa ./install.sh no terminal — no formato `bash -c "$(curl ...)"`
+# o stdin ja e o tty (o script inteiro baixa ANTES de executar); com `curl | bash`
+# o stdin e o pipe e o /dev/tty e religado (sem isso o instalador cairia no modo texto).
 #
 # FONTE CANONICA: installer/get.sh no repo dev-stack. A copia publica em
 # leonardozaneladias/dev-stack-get e publicada por installer/get-publish.sh.
@@ -104,8 +108,9 @@ main(){
     clone_repo "$dest"
   fi
   cd "$dest"
-  # religa o terminal: com `curl | bash` o stdin e o pipe, e o install.sh
-  # detecta TTY para abrir a GUI (e o modo texto precisa ler respostas)
+  # garante o terminal no stdin: no formato `bash -c "$(curl ...)"` ja e o tty
+  # (vira no-op); com `curl | bash` o stdin e o pipe, e o install.sh detecta
+  # TTY para abrir a GUI (e o modo texto precisa ler respostas)
   if ( : < /dev/tty ) 2>/dev/null; then
     exec ./install.sh "$@" < /dev/tty
   fi

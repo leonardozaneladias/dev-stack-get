@@ -5,7 +5,7 @@ Bootstrap publico do [dev-stack](https://github.com/leonardozaneladias/dev-stack
 
 ```bash
 # macOS (Terminal) ou WSL2/Ubuntu:
-curl -fsSL https://raw.githubusercontent.com/leonardozaneladias/dev-stack-get/main/get.sh | bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/leonardozaneladias/dev-stack-get/main/get.sh)"
 ```
 
 ```powershell
